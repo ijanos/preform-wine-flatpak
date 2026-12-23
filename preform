@@ -8,6 +8,16 @@ export WINEDEBUG="${WINEDEBUG:-fixme-all}"
 # every Wine invocation, including automatic prefix updates during startup.
 export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}winemenubuilder.exe,mscoree,mshtml=d"
 
+# Until PreForm ships Qt 6.12.1 (qtbase 6490e51), a bitmap fallback can
+# fault in GetOutlineTextMetrics handling and leave Qt's font lock held.
+# Wine scans whole directories, ignoring rejectfont. Keep the runtime's
+# aliases and caches but replace its search paths with outline fonts only.
+if [[ ! -v FONTCONFIG_FILE ]]; then
+    fontdir="${XDG_CACHE_HOME:?}/preform-fonts"
+    python3 /app/libexec/prepare-fonts.py "$fontdir"
+    export FONTCONFIG_FILE="$fontdir/fonts.conf"
+fi
+
 mkdir -p "$WINEPREFIX"
 marker="$WINEPREFIX/.preform-wine-ready"
 # Run the actual application directly, bypassing the updater/version launcher.

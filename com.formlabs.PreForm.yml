@@ -92,6 +92,7 @@ modules:
       - x86_64-w64-mingw32-gcc -Wall -Wextra -Werror -shared -nostdlib -Wl,--entry,0 -o pf-dns.dll preform-dns.c preform-dns.def
       - install -m644 pf-dns.dll /app/opt/preform/current/pf-dns.dll
       - python3 patch-dns-import.py /app/opt/preform/current/PreForm.exe
+      - install -Dm644 prepare-fonts.py /app/libexec/prepare-fonts.py
       - install -Dm755 preform /app/bin/preform
       - install -Dm644 com.formlabs.PreForm.desktop /app/share/applications/com.formlabs.PreForm.desktop
       - install -Dm644 com.formlabs.PreForm.metainfo.xml /app/share/metainfo/com.formlabs.PreForm.metainfo.xml
@@ -107,6 +108,8 @@ modules:
         path: extract-installer.py
       - type: file
         path: preform
+      - type: file
+        path: prepare-fonts.py
       - type: file
         path: qt.conf
       - type: file
