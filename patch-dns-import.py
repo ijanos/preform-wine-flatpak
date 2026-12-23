@@ -1,4 +1,4 @@
-"""Route PreForm 3.66.0.679's DNS imports through a compatibility DLL."""
+"""Route PreForm 3.66.1.681's DNS imports through a compatibility DLL."""
 
 import hashlib
 from pathlib import Path
@@ -8,14 +8,14 @@ import sys
 # Revalidate the DNS imports and update this hash when upgrading PreForm.
 # The compatibility DLL supports DnsFree, DnsStartMulticastQuery, and
 # DnsStopMulticastQuery.
-EXPECTED_SHA256 = '2bf916d9b27a97b1cbadb2fd8b36999432b115080c2c8fee01365d0223e27a97'
+EXPECTED_SHA256 = '6a60cf182beef5b0facd9904b2484baed93f74f996e0ba3cd8cd8762fa717b44'
 
 
 def patch(path):
     path = Path(path)
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != EXPECTED_SHA256:
-        raise ValueError('Expected the unmodified PreForm 3.66.0.679 executable')
+        raise ValueError('Expected the unmodified PreForm 3.66.1.681 executable')
 
     original = b'DNSAPI.dll\0'
     replacement = b'pf-dns.dll\0'

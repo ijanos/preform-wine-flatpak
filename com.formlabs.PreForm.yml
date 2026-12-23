@@ -68,7 +68,7 @@ modules:
     buildsystem: simple
     build-options:
       env:
-        PF_VER: '3.66.0.679'
+        PF_VER: '3.66.1.681'
     only-arches:
       - x86_64
     build-commands:
@@ -100,8 +100,8 @@ modules:
       - install -Dm644 preform.png /app/share/icons/hicolor/256x256/apps/com.formlabs.PreForm.png
     sources:
       - type: file
-        url: https://downloads.formlabs.com/PreForm/Release/3.66.0/PreForm_win_3.66.0_release_releaser_679_143247.exe
-        sha256: 399a1a87ad618ecc697d265591a407b1ecb7324b7170070932c18cb35c39c8c4
+        url: https://downloads.formlabs.com/PreForm/Release/3.66.1/PreForm_win_3.66.1_release_releaser_681_144394.exe
+        sha256: b70a9f6cee979e28bbe5c61041ab41ea0102051af4463ebf4d395d4d480bff3b
         dest-filename: installer.exe
       - type: file
         path: extract-installer.py
