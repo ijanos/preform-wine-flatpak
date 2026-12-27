@@ -1,49 +1,49 @@
 # PreForm Flatpak (unofficial)
 
-Run Formlabs PreForm on x86_64 Linux using Wine bundled in a Flatpak.
-Host Wine is not required.
+Run Formlabs PreForm on x86_64 Linux. The Flatpak includes Wine.
 
-## Disclaimer
+**Formlabs does not verify, sponsor, or support this unofficial Flatpak.**
 
-**!!! This flatpak is not verified by, affiliated with, sponsored or supported by Formlabs in any way. !!!**
+I work for Formlabs. This independent personal project has no affiliation with
+Formlabs. I used only public tools and no internal Formlabs source code.
 
-I work for Formlabs, but this is an independent personal project, not an official Formlabs project.
-It was created using only publicly available tools; no internal Formlabs tools or source code were used.
+## Install
 
-## Install from the Flatpak repository
-
-Once the first GitHub Pages deployment is live, use these commands for a fresh
-installation with updates through Flatpak. Flathub supplies the runtime.
+Both installation methods use Flathub for the runtime. Enable it once.
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+```
+
+### Install from the repository (recommended)
+
+Use this method to get updates through Flatpak.
+
+```sh
 flatpak remote-add --user --if-not-exists preform https://ijanos.github.io/preform-wine-flatpak/preform.flatpakrepo
 flatpak install --user preform com.formlabs.PreForm
 ```
 
-Run `flatpak update --user com.formlabs.PreForm` for subsequent releases.
-Adding the remote alone won't switch an existing bundle installation to it.
+If you installed a bundle with `--user`, add `--reinstall` to the install
+command above to switch to the repository. This uninstalls the app first.
 
-## Install from a release
+To update, run `flatpak update --user com.formlabs.PreForm`.
 
-Download `PreForm-<version>-x86_64-wine.flatpak` from a [GitHub release](https://github.com/ijanos/preform-wine-flatpak/releases).
+### Install a release manually
 
-Double-click the file to install it. If that doesn’t work, use the terminal.
-First, enable Flathub if you haven’t already.
-
-```sh
-flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-```
-
-Then install the bundle, replacing the example filename with the one you downloaded.
+Download the `.flatpak` file from the [latest GitHub release](https://github.com/ijanos/preform-wine-flatpak/releases/latest)
+and double-click it. For terminal installation, replace the filename below
+with the downloaded file’s path.
 
 ```sh
-flatpak install --user ./PreForm-3.66.1.681-x86_64-wine.flatpak
+flatpak install --user ./filename.flatpak
 ```
+
+Repeat for each update.
 
 ## Run PreForm
 
-After either installation method, launch PreForm from your applications menu or run
+Launch PreForm from your applications menu or run
 
 ```sh
 flatpak run com.formlabs.PreForm
@@ -52,20 +52,19 @@ flatpak run com.formlabs.PreForm
 ## Limitations
 
 - Automatic printer discovery is disabled by a Wine compatibility workaround.
-- PreForm’s built-in updater is disabled. Use Flatpak to update a repository
-  installation, or install the latest release bundle manually.
+- PreForm’s built-in updater is disabled.
 
 ## Files and troubleshooting
 
-The app can access Documents and Downloads. To allow another directory use
-Flatseal or this commandline:
+The app can access Documents and Downloads. Use Flatseal to allow other
+directories, or run this command to share `~/Models`.
 
 ```sh
-flatpak override --user --filesystem=/absolute/path/to/models com.formlabs.PreForm
+flatpak override --user --filesystem="$HOME/Models" com.formlabs.PreForm
 ```
 
 Wine's private prefix is `~/.var/app/com.formlabs.PreForm/data/wine`.
-For diagnostic logging or software OpenGL:
+The first command enables Wine logging. The second uses software OpenGL.
 
 ```sh
 flatpak run --env=WINEDEBUG=+seh,+loaddll com.formlabs.PreForm
