@@ -5,10 +5,47 @@ on:
     types: [published]
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
+  reuse:
+    name: Look for a master build of the release commit
+    runs-on: ubuntu-24.04
+    outputs:
+      uploaded: ${{ steps.upload.outcome }}
+    steps:
+      - name: Download matching Flatpak
+        id: download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          runs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=master&event=push&status=success&head_sha=$GITHUB_SHA&per_page=100" \
+            --jq '.workflow_runs[].id')
+          for run in $runs; do
+            bundle=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
+              --jq '.artifacts[] | select(.expired == false) | .name | select(test("^PreForm-[0-9]+([.][0-9]+)+-x86_64-wine[.]flatpak$"))')
+            [[ -n "$bundle" ]] || continue
+            if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "$bundle" --dir "$run" && [[ -s "$run/$bundle" ]]; then
+              echo "file=$run/$bundle" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "No usable bundle for $GITHUB_SHA. Building from source."
+
+      - name: Upload existing bundle to release
+        id: upload
+        if: steps.download.outputs.file
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: ${{ steps.download.outputs.file }}
+          fail_on_unmatched_files: true
+
   flatpak:
+    needs: reuse
+    if: needs.reuse.outputs.uploaded == 'skipped'
     name: Build and upload x86_64 bundle
     runs-on: ubuntu-24.04
     container:
@@ -31,7 +68,7 @@ jobs:
       - name: Check out release tag
         uses: actions/checkout@v6
         with:
-          ref: refs/tags/${{ github.event.release.tag_name }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Read PreForm version from manifest
