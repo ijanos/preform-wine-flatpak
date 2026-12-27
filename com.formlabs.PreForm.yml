@@ -14,17 +14,11 @@ build-options:
   append-path: /usr/lib/sdk/mingw-w64/bin:/usr/lib/sdk/vala/bin
   prepend-ld-library-path: /usr/lib/sdk/vala/lib
 
-# Retain the Wine base's compatibility extensions.
-inherit-extensions:
-  - org.freedesktop.Platform.Compat.i386
-  - org.freedesktop.Platform.GL32
-
 finish-args:
   - --share=ipc
   - --socket=x11
   - --share=network
   - --device=all
-  - --allow=multiarch
   - --filesystem=xdg-documents
   - --filesystem=xdg-download
   - --env=WINEDLLOVERRIDES=winemenubuilder.exe,mscoree,mshtml=d
@@ -72,6 +66,8 @@ modules:
     only-arches:
       - x86_64
     build-commands:
+      # PreForm ships only x86-64 binaries. Drop both halves of 32-bit Wine.
+      - rm -rf /app/lib/wine/i386-unix /app/lib/wine/i386-windows /app/lib32
       - python3 extract-installer.py installer.exe PreForm_setup.msi
       - msiextract --directory unpacked PreForm_setup.msi
       - rm PreForm_setup.msi
